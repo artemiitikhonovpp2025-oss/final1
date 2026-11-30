@@ -1,13 +1,4 @@
 
-```javascript
-/**
- * =================================================================
- * ПРОЄКТ «КРАФТОРІЯ» — ФІНАЛЬНИЙ МОДУЛЬ ВАЛІДАЦІЇ ТА МОДАЛЬНОГО ВІКНА
- * Файл: js/validation.js
- * Стек: Vanilla JavaScript (ES6+) | WCAG 2.2 Level AA
- * =================================================================
- */
-
 document.addEventListener('DOMContentLoaded', () => {
     // 1. Отримання елементів форми
     const form = document.getElementById('feedbackForm');
@@ -23,26 +14,27 @@ document.addEventListener('DOMContentLoaded', () => {
     const closeModalBtn = document.getElementById('closeModalBtn');
     const mainContent = document.getElementById('main-content');
 
-    // Зупинка виконання, якщо форма відсутня на сторінці
+    // Якщо форми немає на сторінці — зупиняємо скрипт
     if (!form) return;
 
-    // 3. Регулярні вирази
+    // Регулярні вирази для перевірки
     const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
     const PHONE_REGEX = /^\+380\d{9}$/;
 
-    // Стан відвіданості полів (Lazy Validation)
+    // Відслідковування відвіданих полів (Lazy Validation)
     const touchedFields = new Set();
     let lastFocusedElement = null;
 
     // -------------------------------------------------------------
-    // 4. КЕРУВАННЯ ГРАФІЧНИМИ СТАНАМИ ТА A11Y
-    ``/` 
+    // ГРАФІЧНІ СТАНИ ТА ТЕКСТИ ПОМИЛОК
+    // -------------------------------------------------------------
 
     function showError(input, messageText) {
         if (!input) return;
         const errorElement = document.getElementById(`${input.id}Error`);
         
-        input.classList.add('border-red-500');
+        // Червона рамка та фоновий підтон
+        input.classList.add('border-red-500', 'bg-red-50/30');
         input.classList.remove('border-green-500', 'border-stone-300');
         input.setAttribute('aria-invalid', 'true');
 
@@ -56,8 +48,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!input) return;
         const errorElement = document.getElementById(`${input.id}Error`);
         
+        // Зелена рамка при успіху
         input.classList.add('border-green-500');
-        input.classList.remove('border-red-500', 'border-stone-300');
+        input.classList.remove('border-red-500', 'bg-red-50/30', 'border-stone-300');
         input.setAttribute('aria-invalid', 'false');
 
         if (errorElement) {
@@ -67,14 +60,14 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // -------------------------------------------------------------
-    // 5. ВАЛІДАТОРИ ПОЛІВ
+    // ФУНКЦІЇ ВАЛІДАЦІЇ ДЛЯ КОЖНОГО ПОЛЯ
     // -------------------------------------------------------------
 
     function validateUserName() {
         if (!userNameInput) return false;
         const val = userNameInput.value.trim();
         if (val.length < 2) {
-            showError(userNameInput, 'Будь ласка, вкажіть ваше ім\'я (не менше 2 символів).');
+            showError(userNameInput, "Будь ласка, вкажіть ваше ім'я (не менше 2 символів).");
             return false;
         }
         showSuccess(userNameInput);
@@ -96,7 +89,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!userPhoneInput) return false;
         const val = userPhoneInput.value.trim();
         if (!PHONE_REGEX.test(val)) {
-            showError(userPhoneInput, 'Номер повинен починатися з +380 та містити рівно 9 цифр.');
+            showError(userPhoneInput, 'Вкажіть номер у форматі +380XXXXXXXXX (рівно 9 цифр після +380).');
             return false;
         }
         showSuccess(userPhoneInput);
@@ -107,7 +100,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!userMessageInput) return false;
         const val = userMessageInput.value.trim();
         if (val.length < 10) {
-            showError(userMessageInput, 'Повідомлення має містити щонайменше 10 символів.');
+            showError(userMessageInput, 'Текст повідомлення має містити щонайменше 10 символів.');
             return false;
         }
         showSuccess(userMessageInput);
@@ -133,27 +126,24 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     // -------------------------------------------------------------
-    // 6. ОБРОБКА ВВЕДЕННЯ ТЕЛЕФОНУ (+380)
+    // АВТО-МАСКА ВВЕДЕННЯ НОМЕРУ ТЕЛЕФОНУ (+380)
     // -------------------------------------------------------------
     if (userPhoneInput) {
         userPhoneInput.addEventListener('input', () => {
-            let rawValue = userPhoneInput.value;
-            let digitsOnly = rawValue.replace(/\D/g, '');
+            let digits = userPhoneInput.value.replace(/\D/g, '');
 
-            if (digitsOnly.startsWith('0')) {
-                digitsOnly = '380' + digitsOnly;
-            } else if (digitsOnly.startsWith('80') && digitsOnly.length > 2) {
-                digitsOnly = '3' + digitsOnly;
+            if (digits.startsWith('0')) {
+                digits = '380' + digits;
+            } else if (digits.startsWith('80') && digits.length > 2) {
+                digits = '3' + digits;
             }
 
-            let formattedValue = digitsOnly.length > 0 ? '+' + digitsOnly : '';
-            if (formattedValue.length > 13) {
-                formattedValue = formattedValue.substring(0, 13);
+            let formatted = digits ? '+' + digits : '';
+            if (formatted.length > 13) {
+                formatted = formatted.substring(0, 13);
             }
-
-            if (userPhoneInput.value !== formattedValue) {
-                userPhoneInput.value = formattedValue;
-            }
+            
+            userPhoneInput.value = formatted;
 
             if (touchedFields.has('userPhone')) {
                 validateUserPhone();
@@ -162,12 +152,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // -------------------------------------------------------------
-    // 7. СЛУХАЧІ ПОДІЙ (BLUR / INPUT)
+    // СЛУХАЧІ ПОДІЙ ВЗАЄМОДІЇ З ПОЛЯМИ (Blur & Input)
     // -------------------------------------------------------------
-    // Фільтруємо наявні елементи для відсутності null у масиві
     const inputs = [userNameInput, userEmailInput, userPhoneInput, userMessageInput, userConsentInput].filter(Boolean);
 
     inputs.forEach(input => {
+        // Перевірка при втраті фокусу
         input.addEventListener('blur', () => {
             touchedFields.add(input.id);
             if (validators[input.id]) {
@@ -175,9 +165,10 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
+        // Жива перевірка при вводі (якщо поле вже відвідувалося)
         if (input.id !== 'userPhone') {
-            const eventType = input.type === 'checkbox' ? 'change' : 'input';
-            input.addEventListener(eventType, () => {
+            const eventName = input.type === 'checkbox' ? 'change' : 'input';
+            input.addEventListener(eventName, () => {
                 if (touchedFields.has(input.id) && validators[input.id]) {
                     validators[input.id]();
                 }
@@ -186,7 +177,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // -------------------------------------------------------------
-    // 8. КЕРУВАННЯ МОДАЛЬНИМ ВІКНОМ
+    // КЕРУВАННЯ МОДАЛЬНИМ ВІКНОМ
     // -------------------------------------------------------------
     function openSuccessModal() {
         if (!modal) return;
@@ -270,13 +261,15 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // -------------------------------------------------------------
-    // 9. ОБРОБКА SUBMIT ВІДПРАВКИ ФОРМИ
+    // ОБРОБКА ВІДПРАВКИ ФОРМИ (SUBMIT)
     // -------------------------------------------------------------
     form.addEventListener('submit', (e) => {
         e.preventDefault();
 
+        // Позначаємо всі поля як відвідані
         inputs.forEach(input => touchedFields.add(input.id));
 
+        // Запускаємо перевірку всіх полів
         const isUserNameValid = validateUserName();
         const isUserEmailValid = validateUserEmail();
         const isUserPhoneValid = validateUserPhone();
@@ -289,6 +282,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             isUserMessageValid && 
                             isUserConsentValid;
 
+        // Якщо є хоча б одна помилка — зупиняємося і фокусуємо перше невалідне поле
         if (!isFormValid) {
             const firstInvalid = inputs.find(input => validators[input.id] && !validators[input.id]());
             if (firstInvalid) {
@@ -297,15 +291,15 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        // Успішне надсилання
+        // Успішна відправка: скидаємо форму та відображаємо модалку
         form.reset();
         touchedFields.clear();
         inputs.forEach(input => {
-            input.classList.remove('border-green-500', 'border-red-500');
+            input.classList.remove('border-green-500', 'border-red-500', 'bg-red-50/30');
             input.classList.add('border-stone-300');
             input.setAttribute('aria-invalid', 'false');
         });
 
         openSuccessModal();
     });
-;
+});

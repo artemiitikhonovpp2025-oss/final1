@@ -75,3 +75,27 @@ h1, h2, h3, h4, .font-heading {
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
 }
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: #fbf6f3;
+}
+
+
+/* Кастомізація булетів Swiper під брендову палітру */
+.reviews-swiper .swiper-pagination-bullet {
+    background-color: #A8A29E;
+    opacity: 0.5;
+    transition: all 0.3s ease;
+}
+
+.reviews-swiper .swiper-pagination-bullet-active {
+    background-color: #D97706 !important; /* amber-600 */
+    opacity: 1;
+    width: 24px;
+    border-radius: 9999px;
+}
